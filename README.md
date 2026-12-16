@@ -24,6 +24,16 @@ node server.js
 | `ceo` | مدیرعامل (تأیید و رد، دیدن همه نامه‌ها) |
 | `sec` `hr` `fin` `it` `buy` `legal` | کارشناس هر واحد |
 
+## اجرا با Git Bash
+
+```bash
+./start.sh
+```
+
+## اجرا روی GitHub (Codespaces)
+
+در صفحه مخزن: **Code → Codespaces → Create codespace on main**. سرور خودکار اجرا می‌شود و درگاه ۳۰۰۰ باز می‌شود. درگاه را Private نگه دارید.
+
 ## فرمان‌ها
 
 | کار | فرمان |

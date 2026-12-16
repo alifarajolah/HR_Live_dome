@@ -261,7 +261,8 @@ async function api(req, res, url) {
   const route = `${req.method} ${url.pathname}`;
   if (req.method !== 'GET') {
     const origin = req.headers.origin;
-    if (origin && new URL(origin).host !== req.headers.host) fail(403, 'مبدأ درخواست مجاز نیست');
+    // پشت پراکسی (مثل Codespaces) نشانی اصلی در X-Forwarded-Host است
+    if (origin && ![req.headers.host, req.headers['x-forwarded-host']].includes(new URL(origin).host)) fail(403, 'مبدأ درخواست مجاز نیست');
   }
   if (route === 'POST /api/login') {
     const b = await readBody(req), username = text(b.username, 40, 'نام کاربری').toLowerCase(), password = text(b.password, 200, 'گذرواژه');
