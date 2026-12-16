@@ -37,13 +37,14 @@ const Portal = (() => {
           ${user}
           ${demo?'':'<label>واحد سازمانی<select name="unit" required><option value="">انتخاب واحد</option>'+units+'</select></label>'}
           ${password('password','گذرواژه (حداقل ۱۰ نویسه)')}${password('again','تکرار گذرواژه')}
+          <small>${demo?'حساب محلی است. رمز آزمایشی انتخاب کنید.':'فعال‌سازی با تأیید مدیر'}</small>
           ${submit(demo?'ساخت حساب':'درخواست عضویت')}
         </form>
-        <small>${demo?'نسخهٔ نمایشی · فقط در این مرورگر · از رمز آزمایشی استفاده کنید':'دسترسی سازمانی · با تأیید مدیر'}</small>
+
       </div>
       <div class="art" aria-hidden="true"></div>
     </div>`);
-  if (byId('passForm')) document.querySelector('.access small').before(byId('passForm'));
+  if (byId('passForm')) document.querySelector('.access').append(byId('passForm'));
   for (const input of document.querySelectorAll('#login .field input[type=password]')) {
     const eye = document.createElement('button');
     eye.type = 'button';
