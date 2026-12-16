@@ -28,7 +28,7 @@ body{background:#f2f6fc;color:#162849;font:14px/1.7 "Segoe UI",Tahoma,sans-serif
 .access .primary:hover,#demo #newBtn:hover{background:#1844bd}
 .access .guest{border:1px solid #c8d8fb;color:#2354cd}
 .access .guest:hover{background:#f0f5ff}
-.access small{display:block;color:#657792;text-align:center;margin-top:22px;font-size:12px}
+.access small{display:block;color:#657792;text-align:right;font-size:12px}
 .access .error{color:#af293f;font-size:13px}
 #notice{color:#087958;margin-bottom:12px}
 .access .error:empty,#notice:empty{display:none}
