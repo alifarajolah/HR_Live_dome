@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سامانه اتوماسیون اداری</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--ink:#26324b;--muted:#7a849b;--line:#e4e8f1;--blue:#3d6df2;--green:#1fa971;--red:#e0525c;--amber:#f0a020}
+  body{font-family:Vazirmatn,"Segoe UI",Tahoma,sans-serif;background:#eef2fb;color:var(--ink);min-height:100vh}
+  button,select{font-family:inherit;font-size:13px;cursor:pointer}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;background:#fff;border-bottom:3px solid var(--ink)}
+  h1{font-size:19px}
+  header small{color:var(--muted);display:block;font-size:12px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .btn{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:6px 12px;font-weight:700;box-shadow:0 3px 0 var(--ink)}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.ok{background:var(--green);color:#fff}
+  .btn.no{background:var(--red);color:#fff}
+  .btn.on{background:#ffe38a}
+  .btn.sm{padding:3px 9px;font-size:12px;box-shadow:0 2px 0 var(--ink)}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;padding:14px;max-width:1600px;margin:auto;align-items:start}
+  @media(max-width:950px){main{grid-template-columns:1fr}}
+  .card{background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 rgba(38,50,75,.18)}
+  #office{width:100%;height:auto;display:block;border-radius:14px}
+  aside{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+  .stat b{display:block;font-size:22px}
+  .stat span{font-size:11px;color:var(--muted)}
+  .logbox{padding:10px}
+  .logbox h3{font-size:14px;margin-bottom:6px}
+  #log{list-style:none;height:390px;overflow:auto;font-size:12px}
+  #log li{padding:6px 0;border-bottom:1px dashed var(--line);line-height:1.7}
+  #log time{color:var(--muted);margin-left:6px}
+  .floorbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .floorbar div{display:flex;flex-wrap:wrap;gap:6px}
+  .seg{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:5px 12px;font-size:12.5px}
+  .seg.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  #office{touch-action:pan-y;cursor:grab;background:linear-gradient(#f7f8fb,#e9edf4);max-height:70vh;border-radius:0 0 8px 8px}
+  .room[data-dept],.pill.live{cursor:pointer;outline:none}
+  .room[data-dept]:hover{filter:brightness(1.05)}
+  .pill.live:hover rect:first-child,.pill.live:focus rect:first-child{fill:#2450a6}
+  .head.working{animation:nod .9s infinite alternate ease-in-out}
+  @keyframes nod{to{transform:translateY(1.8px)}}
+  .units{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+  .unit{text-align:right;background:#fff;border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:8px;padding:10px 12px;color:var(--ink);line-height:1.8}
+  .unit:hover{border-color:var(--blue)}
+  .unit b{display:flex;justify-content:space-between;font-size:13.5px}
+  .unit small{display:block;color:var(--muted);font-size:11.5px}
+  .paused *{animation-play-state:paused!important}
+  .letter{cursor:pointer}
+  #overlay{position:fixed;inset:0;background:rgba(25,32,52,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+  #overlay.show{display:flex}
+  .win{width:min(1100px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;animation:pop .25s ease-out}
+  @keyframes pop{from{transform:scale(.85);opacity:0}}
+  .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#fff;font-weight:700}
+  .bar .x{margin-right:auto;background:#fff;border:0;border-radius:8px;width:30px;height:30px;font-weight:800}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 0}
+  .tabs button{border:1px solid var(--line);background:#f6f8fd;border-radius:9px 9px 0 0;padding:7px 14px;color:var(--ink)}
+  .tabs button.on{background:var(--ink);color:#fff}
+  #body{padding:14px;overflow:auto;border-top:1px solid var(--line);min-height:320px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+  th{color:var(--muted);font-weight:600;white-space:nowrap}
+  .scroll{overflow-x:auto}
+  .link{background:none;border:0;color:var(--blue);text-align:right;text-decoration:underline}
+  .tag{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;background:#e9eefc;white-space:nowrap}
+  .tag.done{background:#def5ea;color:#11724b}.tag.rej{background:#fde4e6;color:#a5252f}.tag.wait{background:#fff1d4;color:#94600a}.tag.late{background:var(--red);color:#fff}
+  .prog{height:10px;background:#e9eefc;border-radius:9px;overflow:hidden;min-width:80px}
+  .prog i{display:block;height:100%;width:0;background:var(--green)}
+  .empty{text-align:center;color:var(--muted);padding:30px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+  .item{border:2px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .load{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:12px;margin:7px 0}
+  .load .prog i{background:var(--blue)}
+  .steps{list-style:none;border-right:3px solid var(--line);padding-right:14px;margin-top:12px}
+  .steps li{margin:0 0 12px;position:relative;font-size:13px;color:var(--muted)}
+  .steps li::before{content:"";position:absolute;right:-21px;top:4px;width:11px;height:11px;border-radius:50%;background:#cfd6e6}
+  .steps li.done{color:var(--ink)}.steps li.done::before{background:var(--green)}
+  .steps li.now{color:var(--ink);font-weight:700}.steps li.now::before{background:var(--amber)}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+  .filters input,.filters select{font-family:inherit;font-size:13px;padding:6px 10px;border:2px solid var(--line);border-radius:10px}
+  .diagram{overflow:auto;direction:ltr;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+  /* قالب سازمانی */
+  :root{--ink:#14223f;--muted:#66718a;--line:#dde2ec;--blue:#2450a6;--green:#1c7c54;--red:#b4323c;--amber:#b7791f}
+  body{background:#f1f3f7}
+  header{background:var(--ink);color:#fff;border-bottom:3px solid #b8964f}
+  header h1{font-size:17px}
+  header small{color:#b9c3da}
+  header .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+  header .btn.primary{background:#fff;color:var(--ink);border-color:#fff}
+  header .btn.on{background:#b8964f;border-color:#b8964f;color:#14223f}
+  .btn{border-width:1px;border-radius:6px;box-shadow:none;font-weight:600}
+  .btn:active{box-shadow:none;transform:none;filter:brightness(.92)}
+  .btn.sm{box-shadow:none}
+  .card{border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 3px rgba(20,34,63,.08)}
+  .item,.stat,.prog,.filters input,.filters select{border-radius:6px}
+  .item{border-width:1px}
+  .tag{border-radius:4px}
+  .win{border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>سامانه اتوماسیون اداری و گردش مکاتبات</h1>
+    <small>برای ورود به کارتابل هر واحد، اتاق آن را انتخاب کنید. اتاق مدیرعامل: پایش سازمان</small>
+  </div>
+  <div class="controls">
+    <button class="btn primary" id="newBtn">ثبت نامه جدید</button>
+    <button class="btn" id="pauseBtn">توقف</button>
+    <button class="btn" id="speedBtn">سرعت ۱×</button>
+    <button class="btn on" id="autoBtn">تأیید خودکار مدیر: روشن</button>
+    <button class="btn primary" id="monBtn">پایش مدیریت</button>
+    <button class="btn" id="trackBtn">ردگیری و سوابق</button>
+    <button class="btn" id="bpmnBtn">مدل فرایند (BPMN)</button>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="floorbar"><div id="rooms"></div><div id="modes"><button class="seg on" data-mode="3d">نمای سه‌بعدی</button><button class="seg" data-mode="2d">نقشه دوبعدی</button></div></div>
+    <svg id="office" aria-label="نقشه طبقه اداری"></svg>
+  </section>
+  <aside>
+    <div class="card stats" id="stats"></div>
+    <div class="card logbox"><h3>آخرین رویدادها</h3><ul id="log"></ul></div>
+  </aside>
+  <div class="units" id="units"></div>
+</main>
+
+<div id="overlay">
+  <div class="card win" role="dialog" aria-modal="true">
+    <div class="bar" id="bar"><span id="winTitle"></span><button class="x" id="closeBtn" aria-label="بستن">✕</button></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="body"></div>
+  </div>
+</div>
+
+<script src="workflow.js"></script>
+<script src="floor.js"></script>
+<script>
+const fa = n => Number(n).toLocaleString('fa-IR', {useGrouping:false});
+const $ = id => document.getElementById(id);
+
+/* ---------- واحدها ---------- */
+const DEPTS = {
+  ceo:  {name:'مدیرعامل',      person:'آقای رادمنش', x:600,  y:215, color:'#6a4fd8', shirt:'#2f3b63', hair:'#8b8f9c', skin:'#f2c29b', work:2.5},
+  sec:  {name:'دبیرخانه',       person:'خانم احمدی',  x:1000, y:460, color:'#e8733a', shirt:'#f08a4b', hair:'#4a2c1d', skin:'#ffd3b0', work:3, female:true},
+  hr:   {name:'منابع انسانی',   person:'خانم کریمی',  x:600,  y:460, color:'#d6497f', shirt:'#e5679a', hair:'#2b1d17', skin:'#f7c6a3', work:4.5, female:true},
+  fin:  {name:'امور مالی',      person:'آقای حسینی',  x:200,  y:460, color:'#1f9d72', shirt:'#34b58a', hair:'#26211f', skin:'#e8b48c', work:5},
+  it:   {name:'فناوری اطلاعات', person:'آقای نوری',   x:1000, y:690, color:'#2f86d6', shirt:'#4aa0ee', hair:'#6b3f22', skin:'#ffd0ad', work:4},
+  buy:  {name:'تدارکات',        person:'آقای مرادی',  x:600,  y:690, color:'#b07a1e', shirt:'#d99a32', hair:'#1f1a18', skin:'#dca57e', work:5},
+  legal:{name:'امور حقوقی',     person:'خانم صادقی',  x:200,  y:690, color:'#56657f', shirt:'#6c7f9f', hair:'#3a2418', skin:'#fbcfae', work:4.5, female:true},
+};
+
+const {TYPES, REJECT, stepsOf} = BPMN;
+const STORE = 'office-automation-v2';
+const YEAR = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {year:'numeric'}).format(new Date()).replace(/[^۰-۹]/g, '');
+
+/* ---------- وضعیت ---------- */
+let letters = [], events = [], seq = 1400, eventSeq = 0, simTime = 0, paused = false, speed = 1, autoApprove = true, nextSpawn = 0.3;
+let baseDate = new Date(new Date().setHours(8, 0, 0, 0)).getTime();
+const state = {};
+for (const k in DEPTS) state[k] = {queue:[], current:null, progress:0, done:0};
+let view = null; // {kind:'dept'|'letter'|'track'|'bpmn', ...}
+
+const clock = (t = simTime) => {
+  const m = 8*60 + Math.floor(t);
+  return fa(Math.floor(m/60)%24).padStart(2,'۰') + ':' + fa(m%60).padStart(2,'۰');
+};
+const stamp = t => new Date(baseDate + Math.round(t*60000));
+const dateTime = t => stamp(t).toLocaleDateString('fa-IR-u-ca-persian') + ' ' + clock(t);
+const typeOf = L => TYPES.find(T => T.code === L.code);
+const letterNo = L => `\u2066${YEAR}/${L.code}/${fa(L.id)}\u2069`;   // ترتیب چپ‌به‌راست شماره
+const plain = x => x.replace(/[\u2066\u2069]/g, '');
+const unitOf = (L, i) => L.steps[i][0];
+const actOf = (L, i) => L.steps[i][1];
+const age = L => (L.end ?? simTime) - L.start;
+const isLate = L => age(L) > typeOf(L).sla;
+
+/* ---------- ثبت وقایع ---------- */
+function record(event, L, extra = {}){
+  const unit = extra.unit ?? unitOf(L, L.step);
+  events.push({n:++eventSeq, t:simTime, id:L.id, no:letterNo(L), code:L.code, title:L.title, event,
+    activity: extra.activity ?? actOf(L, L.step), node: L.steps[L.step][2], unit, actor:DEPTS[unit].person,
+    to: extra.to ?? '', duration: extra.duration ?? null});
+  if (events.length > 4000) events.splice(0, events.length - 4000);
+  paintLog();
+}
+const eventText = e => `<b>${e.no}</b> — ${e.event}: ${e.activity} (${DEPTS[e.unit].name}${e.to ? ' ← ' + DEPTS[e.to].name : ''})`;
+function paintLog(){
+  $('log').innerHTML = events.slice(-40).reverse()
+    .map(e => `<li data-open="${e.id}" style="cursor:pointer"><time>${clock(e.t)}</time>${eventText(e)}</li>`).join('');
+}
+
+function createLetter(typeIndex, urgent){
+  const T = TYPES[typeIndex ?? Math.floor(Math.random()*TYPES.length)];
+  const L = {id:++seq, code:T.code, title:T.title, steps:stepsOf(T), step:0, urgent:urgent ?? Math.random()<.18,
+             start:simTime, end:null, status:'open'};
+  letters.push(L);
+  record('ایجاد', L);
+  enqueue(L);
+  if (letters.length > 200) { const i = letters.findIndex(l => l.end); if (i >= 0) letters.splice(i, 1); }
+  return L;
+}
+
+// نوبت: اول فوری‌ها، و در هر دسته به ترتیب رسیدن
+function insert(L){
+  const q = state[unitOf(L, L.step)].queue;
+  L.where = 'queue';
+  const i = L.urgent ? q.findIndex(x => !x.urgent) : -1;
+  if (i < 0) q.push(L); else q.splice(i, 0, L);
+}
+function enqueue(L){
+  insert(L);
+  record('دریافت در کارتابل', L);
+}
+
+/* ---------- ذخیره و بازیابی ---------- */
+let resetting = false;
+function save(){
+  if (resetting) return;
+  try { localStorage.setItem(STORE, JSON.stringify({letters, events, seq, eventSeq, simTime, baseDate, autoApprove})); }
+  catch (e) { console.warn('ذخیره سوابق ممکن نشد', e); }
+}
+function load(){
+  let d;
+  try { d = JSON.parse(localStorage.getItem(STORE)); } catch (e) { return false; }
+  if (!d) return false;
+  ({letters, events, seq, eventSeq, simTime, baseDate, autoApprove} = d);
+  letters.filter(L => !L.end).forEach(L => {
+    if (L.where === 'fly') enqueue(L); else insert(L);
+  });
+  return true;
+}
+
+/* ---------- صحنه ---------- */
+const office = $('office');
+const flights = [];
+function send(L, from, to){
+  L.where = 'fly';
+  const g = document.createElementNS(Floor.NS,'g');
+  g.setAttribute('class','letter');
+  g.dataset.letter = L.id;
+  g.innerHTML = `<rect x="-17" y="-12" width="34" height="23" rx="2" fill="#fff" stroke="${L.urgent?'#b4323c':'#14223f'}" stroke-width="2"/>
+    <path d="M-16,-11 L0,2 L16,-11" fill="none" stroke="${L.urgent?'#b4323c':'#14223f'}" stroke-width="1.6"/>
+    <rect x="-24" y="14" width="48" height="15" rx="3" fill="#14223f"/><text y="25" text-anchor="middle" font-size="10" fill="#fff" direction="ltr">${L.code}-${fa(L.id)}</text>`;
+  office.querySelector('#flying').appendChild(g);
+  flights.push({L, g, t:0, from:Floor.point(from), to:Floor.point(to)});
+  placeFlight(flights[flights.length-1]);
+}
+function placeFlight(f){
+  const e = f.t<.5 ? 2*f.t*f.t : 1-Math.pow(-2*f.t+2,2)/2;
+  const [x,y] = Floor.project(...f.from.map((v,i) => v + (f.to[i]-v)*e + (i===2 ? Math.sin(Math.PI*e)*170 : 0)));
+  f.g.setAttribute('transform', `translate(${x},${y})`);
+}
+
+/* ---------- موتور گردش کار ---------- */
+function finishStep(key){
+  const s = state[key], L = s.current;
+  s.current = null; s.progress = 0; s.done++;
+  record('پایان اقدام', L, {duration: simTime - L.began});
+  if (L.step === L.steps.length-1){
+    L.status = L.rejected ? 'rejected' : 'done';
+    L.end = simTime; L.where = 'archive';
+    record(L.rejected ? 'مختومه (رد شده)' : 'مختومه', L, {duration: simTime - L.start});
+    return;
+  }
+  const to = unitOf(L, L.step+1);
+  record('ارسال', L, {to});
+  L.step++;
+  send(L, key, to);
+}
+
+function decide(L, approved){
+  if (state.ceo.current !== L) return;
+  record(approved ? 'تأیید' : 'رد', L);
+  if (!approved){
+    L.rejected = true;
+    L.steps = [...L.steps.slice(0, L.step+1), REJECT];
+  }
+  finishStep('ceo');
+  refresh();
+}
+
+function update(dt){
+  simTime += dt;
+  nextSpawn -= dt;
+  if (nextSpawn <= 0){
+    if (letters.filter(l => !l.end).length < 12) createLetter();
+    nextSpawn = 4 + Math.random()*4;
+  }
+  for (const key in state){
+    const s = state[key];
+    if (!s.current && s.queue.length){
+      const L = s.current = s.queue.shift();
+      L.where = 'work'; L.began = simTime; s.progress = 0;
+      record('شروع اقدام', L);
+    }
+    if (!s.current) continue;
+    s.progress = Math.min(1, s.progress + dt / DEPTS[key].work);
+    if (s.progress >= 1){
+      if (key !== 'ceo') finishStep(key);
+      else if (autoApprove) decide(s.current, Math.random() > .1);
+    }
+  }
+  for (let i=flights.length-1;i>=0;i--){
+    const f = flights[i];
+    f.t = Math.min(1, f.t + dt/2.2);
+    placeFlight(f);
+    if (f.t >= 1){ f.g.remove(); flights.splice(i,1); enqueue(f.L); }
+  }
+}
+
+function paintScene(){
+  const status = {};
+  for (const k in state){
+    const s = state[k], waiting = k === 'ceo' && !!s.current && s.progress >= 1;
+    status[k] = {count:s.queue.length + (s.current?1:0), waiting, busy:!!s.current && !waiting, progress:s.current ? s.progress : 0};
+  }
+  Floor.update(status);
+}
+
+function paintUnits(){
+  const html = Object.entries(DEPTS).map(([k,d]) => {
+    const s = state[k], L = s.current;
+    return `<button class="unit" data-dept="${k}"><b><span>${d.name}</span><span>${fa(s.queue.length + (L?1:0))} نامه</span></b><small>مسئول: ${d.person}</small><small>${L ? actOf(L,L.step) + '<br>' + letterNo(L) : 'آماده دریافت'}</small></button>`;
+  }).join('');
+  if (html !== paintUnits.last) $('units').innerHTML = paintUnits.last = html;
+}
+
+const counts = () => ({
+  total: letters.length,
+  open: letters.filter(l => !l.end).length,
+  done: letters.filter(l => l.status==='done').length,
+  rej: letters.filter(l => l.status==='rejected').length,
+  late: letters.filter(isLate).length,
+});
+const statHTML = arr => arr.map(([v,t,c]) => `<div class="stat"><b style="color:${c}">${v}</b><span>${t}</span></div>`).join('');
+
+/* ---------- سامانه‌ها ---------- */
+function statusTag(L){
+  let t;
+  if (L.status==='done') t = '<span class="tag done">مختومه</span>';
+  else if (L.status==='rejected') t = '<span class="tag rej">رد شده</span>';
+  else if (L.where==='fly') t = '<span class="tag">در حال ارسال</span>';
+  else if (L.where==='queue') t = '<span class="tag wait">در صف</span>';
+  else t = '<span class="tag">در دست اقدام</span>';
+  return t + (L.urgent?' <span class="tag late">فوری</span>':'') + (isLate(L)?' <span class="tag late">دیرکرد</span>':'');
+}
+const titleBtn = L => `<button class="link" data-open="${L.id}">${letterNo(L)} — ${L.title}</button>`;
+
+function table(list){
+  if (!list.length) return '<div class="empty">موردی وجود ندارد</div>';
+  return `<div class="scroll"><table><tr><th>نامه</th><th>مرحله فعلی</th><th>وضعیت</th><th>ثبت</th></tr>${
+    list.map(L => `<tr><td>${titleBtn(L)}</td><td>${actOf(L,L.step)} — ${DEPTS[unitOf(L,L.step)].name}</td><td>${statusTag(L)}</td><td>${clock(L.start)}</td></tr>`).join('')
+  }</table></div>`;
+}
+
+function approvalCard(){
+  const L = state.ceo.current;
+  if (!L) return '<div class="empty">نامه‌ای روی میز مدیر نیست</div>';
+  return `<div class="item"><div>${titleBtn(L)}<br>${statusTag(L)}</div>
+    <div style="flex:1;min-width:120px"><div class="prog"><i data-prog="ceo"></i></div></div>
+    <div><button class="btn ok sm" data-decide="1" data-id="${L.id}">تأیید</button> <button class="btn no sm" data-decide="0" data-id="${L.id}">رد</button></div></div>`;
+}
+
+function deptHTML(key, tab){
+  const s = state[key], mine = letters.filter(l => l.steps.some(x => x[0] === key)).reverse();
+  if (key === 'ceo'){
+    if (tab === 'dash'){
+      const c = counts();
+      const max = Math.max(1, ...Object.values(state).map(v => v.queue.length+(v.current?1:0)));
+      return `<div class="grid">${statHTML([[fa(c.total),'کل نامه‌ها','#26324b'],[fa(c.open),'در جریان','#3d6df2'],[fa(c.done),'مختومه','#1fa971'],[fa(c.rej),'رد شده','#e0525c'],[fa(c.late),'دیرکرد','#f0a020']])}</div>
+        <h4>بار کاری واحدها</h4>${Object.entries(state).map(([k,v]) => {
+          const n = v.queue.length+(v.current?1:0);
+          return `<div class="load"><button class="link" data-dept="${k}">${DEPTS[k].name}</button><div class="prog"><i style="width:${n/max*100}%"></i></div><b>${fa(n)}</b></div>`;
+        }).join('')}`;
+    }
+    if (tab === 'approve') return `<p style="font-size:12px;color:var(--muted);margin-bottom:10px">${autoApprove?'تأیید خودکار روشن است؛ برای تصمیم دستی آن را از بالای صفحه یا دکمه زیر خاموش کنید.':'تأیید دستی: نامه تا تصمیم شما منتظر می‌ماند.'}</p>
+      <button class="btn sm ${autoApprove?'on':''}" data-auto>تأیید خودکار: ${autoApprove?'روشن':'خاموش'}</button><div style="height:12px"></div>${approvalCard()}
+      ${s.queue.length?'<h4>در انتظار نوبت</h4>'+table(s.queue):''}`;
+    return table([...letters].reverse());
+  }
+  if (tab === 'inbox'){
+    const L = s.current;
+    return (L ? `<div class="item"><div><small>در دست اقدام</small><br>${titleBtn(L)} ${statusTag(L)}</div><div style="flex:1;min-width:140px"><div class="prog"><i data-prog="${key}"></i></div></div></div>` : '')
+      + (s.queue.length ? '<h4>صف کارتابل</h4>'+table(s.queue) : (L?'':'<div class="empty">کارتابل خالی است</div>'));
+  }
+  if (tab === 'all') return table(mine);
+  return `<p style="margin-bottom:12px;font-size:13px">ثبت درخواست جدیدی که در گردش آن «${DEPTS[key].name}» حضور دارد:</p>${
+    TYPES.map((T,i) => T.steps.some(x => x[0] === key) ? `<div class="item"><div><b>${T.title}</b><br><small style="color:var(--muted)">${T.steps.map(x=>DEPTS[x[0]].name).join(' ← ')}</small></div>
+      <div><button class="btn sm primary" data-new="${i}">ارسال</button> <button class="btn sm no" data-new="${i}" data-urgent>ارسال فوری</button></div></div>` : '').join('')}`;
+}
+
+const eventTable = list => !list.length ? '<div class="empty">رویدادی پیدا نشد</div>' :
+  `<div class="scroll"><table><tr><th>ردیف</th><th>تاریخ و ساعت</th><th>شماره نامه</th><th>رویداد</th><th>فعالیت</th><th>واحد / کاربر</th><th>گیرنده</th><th>مدت</th></tr>${
+    list.map(e => `<tr><td>${fa(e.n)}</td><td>${dateTime(e.t)}</td><td><button class="link" data-open="${e.id}">${e.no}</button></td><td><span class="tag">${e.event}</span></td><td>${e.activity}</td><td>${DEPTS[e.unit].name}<br><small>${e.actor}</small></td><td>${e.to ? DEPTS[e.to].name : '—'}</td><td>${e.duration == null ? '—' : fa(Math.ceil(e.duration)) + ' دقیقه'}</td></tr>`).join('')
+  }</table></div>`;
+
+function filtered(){
+  const latin = x => plain(x).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).toLowerCase().trim();
+  const q = latin(view.q);
+  return events.filter(e => (!q || latin(e.no + ' ' + e.title).includes(q))
+    && (!view.unit || e.unit === view.unit || e.to === view.unit)
+    && (!view.event || e.event === view.event));
+}
+
+function exportLog(kind){
+  const rows = (view.kind === 'letter' ? events.filter(e => e.id === view.id) : filtered()).map(e => ({
+    event_no:e.n, case_id:plain(e.no), process:e.title, activity:e.activity, event:e.event,
+    timestamp:stamp(e.t).toISOString(), unit:DEPTS[e.unit].name, resource:e.actor,
+    to_unit:e.to ? DEPTS[e.to].name : '', duration_min:e.duration == null ? '' : Math.ceil(e.duration)}));
+  if (!rows.length) return;
+  const cell = v => `"${String(v).replace(/"/g,'""')}"`;
+  if (kind === 'csv') download('event-log.csv', '\ufeff' + [Object.keys(rows[0]).join(','), ...rows.map(r => Object.values(r).map(cell).join(','))].join('\r\n'), 'text/csv');
+  else download('event-log.json', JSON.stringify(rows, null, 2), 'application/json');
+}
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: type + ';charset=utf-8'}));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// هر نما دو بخش دارد: head (فیلترها، ثابت) و body (زنده) تا تایپ و انتخاب کاربر قطع نشود
+function letterView(){
+  const L = letters.find(l => l.id === view.id);
+  const history = events.filter(e => e.id === view.id);
+  if (!L && !history.length) return {title:'نامه', head:'', body:'<div class="empty">سابقه‌ای موجود نیست.</div>'};
+  let body = '';
+  if (L){
+    const marks = {Start:'done'};
+    L.steps.forEach((x,i) => { if (i < L.step || L.end) marks[x[2]] = 'done'; else if (i === L.step) marks[x[2]] = 'now'; });
+    L.steps.forEach(x => { if (x[0] === 'ceo' && marks[x[2]] === 'done') marks['Gateway_' + x[2]] = 'done'; });
+    if (L.end) marks[L.rejected ? 'End_reject' : 'End'] = 'done';
+    body = `<div>${statusTag(L)} <span class="tag">مهلت: ${fa(typeOf(L).sla)} دقیقه</span> <span class="tag">سپری‌شده: ${fa(Math.floor(age(L)))} دقیقه</span></div>
+      <div class="diagram">${BPMN.toSVG(typeOf(L), marks)}</div>`;
+  }
+  return {title:`${history[0]?.no ?? letterNo(L)} — ${L?.title ?? history[0].title}`,
+    head:`<div class="filters"><b>تاریخچه و مسیر نامه</b><button class="btn sm" data-export="csv">خروجی CSV</button><button class="btn sm" data-export="json">خروجی JSON</button></div>`,
+    body: body + eventTable(history)};
+}
+function trackView(){
+  const option = (v, t, sel) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${t}</option>`;
+  const kinds = ['ایجاد','دریافت در کارتابل','شروع اقدام','پایان اقدام','ارسال','تأیید','رد','مختومه','مختومه (رد شده)'];
+  const list = filtered();
+  return {title:'ردگیری نامه‌ها و لاگ رویدادها',
+    head:`<div class="filters">
+      <input id="fq" placeholder="شماره نامه یا عنوان…" value="${view.q.replace(/"/g,'&quot;')}">
+      <select id="funit">${option('','همه واحدها',view.unit)}${Object.entries(DEPTS).map(([k,d]) => option(k,d.name,view.unit)).join('')}</select>
+      <select id="fevent">${option('','همه رویدادها',view.event)}${kinds.map(k => option(k,k,view.event)).join('')}</select>
+      <button class="btn sm" data-export="csv">خروجی CSV</button><button class="btn sm" data-export="json">خروجی JSON</button>
+      <button class="btn sm no" data-reset>پاک‌سازی سوابق</button></div>`,
+    body:`<p style="font-size:12px;color:var(--muted)">${fa(list.length)} رویداد${list.length > 200 ? ' — ۲۰۰ مورد آخر نمایش داده می‌شود؛ خروجی شامل همه است' : ''}</p>` + eventTable(list.slice(-200).reverse())};
+}
+function bpmnView(){
+  const T = TYPES[view.type];
+  const badges = {};
+  letters.filter(L => !L.end && L.code === T.code).forEach(L => { const n = L.steps[L.step][2]; badges[n] = (badges[n] || 0) + 1; });
+  return {title:'مدل فرایندها (BPMN 2.0)',
+    head:`<div class="filters"><select id="ftype">${TYPES.map((x,i) => `<option value="${i}" ${i === view.type ? 'selected' : ''}>${x.title}</option>`).join('')}</select>
+      <button class="btn sm primary" data-bpmn>دانلود فایل ‎.bpmn</button></div>`,
+    body:`<p style="font-size:12px;color:var(--muted)">عدد قرمز = تعداد نامه‌های باز در آن مرحله. مهلت فرایند: ${fa(T.sla)} دقیقه.</p><div class="diagram">${BPMN.toSVG(T, {}, badges)}</div>`};
+}
+function deptView(){
+  const d = DEPTS[view.id], ceo = view.id === 'ceo';
+  const tabs = ceo ? [['dash','داشبورد'],['approve','میز تأیید'],['all','همه نامه‌ها']]
+                   : [['inbox','کارتابل'],['all','سوابق واحد'],['new','نامه جدید']];
+  return {title: ceo ? `سامانه پایش مدیریت — ${d.person}` : `سامانه ${d.name} — ${d.person}`, color:d.color, tabs,
+          head:'', body:deptHTML(view.id, view.tab)};
+}
+
+let lastShell = '', lastBody = '';
+function refresh(){
+  const c = counts();
+  $('stats').innerHTML = statHTML([[fa(c.open),'در جریان','#3d6df2'],[fa(c.done),'مختومه','#1fa971'],[fa(c.late),'دیرکرد','#f0a020'],[clock(),'ساعت اداری','#26324b']]);
+  if (!view) return;
+  const v = ({letter:letterView, track:trackView, bpmn:bpmnView, dept:deptView})[view.kind]();
+  $('winTitle').textContent = v.title;
+  $('bar').style.background = v.color || '#26324b';
+  const shell = [view.kind, view.id, view.tab, view.type].join('|');
+  if (shell !== lastShell){
+    lastShell = shell; lastBody = '';
+    $('tabs').innerHTML = (v.tabs || []).map(([k,t]) => `<button data-tab="${k}" class="${k===view.tab?'on':''}">${t}</button>`).join('');
+    $('body').innerHTML = `<div>${v.head}</div><div id="dyn"></div>`;
+  }
+  if (v.body !== lastBody){   // فقط هنگام تغییر بازسازی می‌شود تا کلیک‌ها از دست نرود
+    lastBody = v.body;
+    const top = $('body').scrollTop, box = $('dyn').querySelector('.diagram'), left = box?.scrollLeft;
+    $('dyn').innerHTML = v.body;
+    $('body').scrollTop = top;
+    if (box) $('dyn').querySelector('.diagram').scrollLeft = left;
+    paintProgress();
+  }
+}
+function paintProgress(){
+  for (const i of document.querySelectorAll('[data-prog]')) i.style.width = state[i.dataset.prog].progress*100 + '%';
+}
+
+function openView(v){ view = v; lastShell = ''; $('overlay').classList.add('show'); refresh(); $('body').scrollTop = 0; }
+const openDept = id => openView({kind:'dept', id, tab: id==='ceo'?'dash':'inbox'});
+const openLetter = id => openView({kind:'letter', id});
+function closeWin(){ view = null; $('overlay').classList.remove('show'); }
+
+function setAuto(v){
+  autoApprove = v;
+  $('autoBtn').textContent = 'تأیید خودکار مدیر: ' + (v?'روشن':'خاموش');
+  $('autoBtn').classList.toggle('on', v);
+  refresh();
+}
+
+/* ---------- رویدادها ---------- */
+document.addEventListener('click', e => {
+  const q = s => e.target.closest(s);
+  let el;
+  if (e.target === $('overlay') || q('#closeBtn')) closeWin();
+  else if (el = q('[data-letter]')) openLetter(+el.dataset.letter);
+  else if (el = q('[data-open]')) openLetter(+el.dataset.open);
+  else if (el = q('[data-dept]')) openDept(el.dataset.dept);
+  else if (el = q('[data-tab]')) { view.tab = el.dataset.tab; refresh(); }
+  else if (el = q('[data-decide]')) { const L = state.ceo.current; if (L && L.id === +el.dataset.id) decide(L, el.dataset.decide === '1'); }
+  else if (el = q('[data-new]')) { createLetter(+el.dataset.new, el.hasAttribute('data-urgent')); view.tab = 'all'; refresh(); }
+  else if (q('[data-auto]')) setAuto(!autoApprove);
+  else if (el = q('[data-export]')) exportLog(el.dataset.export);
+  else if (q('[data-bpmn]')) { const T = TYPES[view.type]; download(T.code + '.bpmn', BPMN.toXML(T), 'application/xml'); }
+  else if (q('[data-reset]') && confirm('همه نامه‌ها و سوابق ثبت‌شده پاک شوند؟ این کار برگشت‌پذیر نیست.')) { resetting = true; localStorage.removeItem(STORE); location.reload(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeWin();
+  const d = e.target.closest?.('.pill.live');
+  if (d && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openDept(d.dataset.dept); }
+});
+$('newBtn').onclick = () => { createLetter(); refresh(); };
+$('monBtn').onclick = () => openDept('ceo');
+$('trackBtn').onclick = () => openView({kind:'track', q:'', unit:'', event:''});
+$('bpmnBtn').onclick = () => openView({kind:'bpmn', type:0});
+document.addEventListener('input', e => {
+  const key = {fq:'q', funit:'unit', fevent:'event', ftype:'type'}[e.target.id];
+  if (!key || !view) return;
+  view[key] = key === 'type' ? +e.target.value : e.target.value;
+  refresh();
+});
+addEventListener('pagehide', save);
+setInterval(save, 2000);
+$('autoBtn').onclick = () => setAuto(!autoApprove);
+$('pauseBtn').onclick = () => {
+  paused = !paused;
+  $('pauseBtn').textContent = paused ? 'ادامه' : 'توقف';
+  office.classList.toggle('paused', paused);
+};
+$('speedBtn').onclick = () => { speed = speed===3 ? 1 : speed+1; $('speedBtn').textContent = `سرعت ${fa(speed)}×`; };
+
+/* ---------- نمای طبقه ---------- */
+function paintRooms(active){
+  $('rooms').innerHTML = [['','نمای کلی'], ...Object.entries(DEPTS).map(([k,d]) => [k,d.name])]
+    .map(([k,t]) => `<button class="seg ${k===active?'on':''}" data-room="${k}">${t}</button>`).join('');
+}
+$('rooms').onclick = e => {
+  const b = e.target.closest('[data-room]');
+  if (!b) return;
+  Floor.setFocus(b.dataset.room || null);
+  paintRooms(b.dataset.room);
+};
+$('modes').onclick = e => {
+  const b = e.target.closest('[data-mode]');
+  if (!b) return;
+  Floor.setMode(b.dataset.mode);
+  flights.forEach(placeFlight);
+  for (const x of $('modes').children) x.classList.toggle('on', x === b);
+  paintScene();
+};
+
+/* ---------- حلقه اصلی ---------- */
+Floor.init(office, DEPTS);
+paintRooms('');
+if (load()) { setAuto(autoApprove); paintLog(); }
+else { createLetter(1); createLetter(0); createLetter(3); }
+let last = performance.now();
+function frame(now){
+  const dt = Math.max(0, Math.min(.1, (now-last)/1000)); last = now;
+  if (!paused) update(dt*speed);
+  flights.forEach(placeFlight);
+  paintScene(); paintProgress();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setInterval(() => { refresh(); paintUnits(); }, 300);
+refresh();
+</script>
+</body>
+</html>
