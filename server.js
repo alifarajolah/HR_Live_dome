@@ -252,6 +252,7 @@ setInterval(() => {
 
 /* ---------- مسیرها ---------- */
 const STATIC = {
+  '/entry.js': ['entry.js', 'text/javascript'], '/entry.css': ['entry.css', 'text/css'], '/mail.svg': ['mail.svg','image/svg+xml'],
   '/': ['public/index.html', 'text/html'], '/app.css': ['public/app.css', 'text/css'], '/app.js': ['public/app.js', 'text/javascript'],
   '/workflow.js': ['workflow.js', 'text/javascript'], '/floor.js': ['floor.js', 'text/javascript'],
 };
@@ -263,6 +264,21 @@ async function api(req, res, url) {
     const origin = req.headers.origin;
     // پشت پراکسی (مثل Codespaces) نشانی اصلی در X-Forwarded-Host است
     if (origin && ![req.headers.host, req.headers['x-forwarded-host']].includes(new URL(origin).host)) fail(403, 'مبدأ درخواست مجاز نیست');
+  }
+  if (route === 'POST /api/register') {
+    const b = await readBody(req);
+    throttle('signup|' + req.socket.remoteAddress)();
+    const username = text(b.username, 40, 'نام کاربری').toLowerCase();
+    const name = text(b.name, 80, 'نام'), password = text(b.password, 200, 'گذرواژه');
+    if (!/^[a-z0-9._-]{3,}$/.test(username)) fail(400, 'نام کاربری نامعتبر است');
+    if (password.length < 10) fail(400, 'گذرواژه کوتاه است');
+    if (b.unit === 'ceo' || !Object.hasOwn(UNITS, b.unit)) fail(400, 'واحد نامعتبر است');
+    tx(() => {
+      if (get('SELECT 1 FROM users WHERE username=?', username)) fail(409, 'نام کاربری قبلاً ثبت شده است');
+      const id = addUser(username, name, b.unit, 'staff', password);
+      run('UPDATE users SET active=0, must_change=0 WHERE id=?', id);
+    });
+    return send(res, 201, {ok:true});
   }
   if (route === 'POST /api/login') {
     const b = await readBody(req), username = text(b.username, 40, 'نام کاربری').toLowerCase(), password = text(b.password, 200, 'گذرواژه');

@@ -42,12 +42,12 @@ function showLogin() {
   stream?.close(); stream = null;
   $('app').hidden = true; $('drawer').hidden = true; $('newDialog').close();
   $('secret').hidden = true; $('secret').textContent = '';
-  $('login').hidden = false; $('loginForm').hidden = false; $('passForm').hidden = true;
+  $('login').hidden = false; Portal.show('login');
 }
 async function start() {
   try { me = (await api('/api/me')).user; } catch { return showLogin(); }
   if (me.must_change) {
-    $('app').hidden = true; $('login').hidden = false; $('loginForm').hidden = true; $('passForm').hidden = false;
+    $('app').hidden = true; $('login').hidden = false; Portal.show('pass');
     return;
   }
   $('login').hidden = true; $('app').hidden = false;
@@ -71,6 +71,12 @@ function onSubmit(form, fn) {
     button.disabled = false;
   });
 }
+onSubmit($('registerForm'), async f => {
+  Portal.validate(f);
+  await api('/api/register', {username:f.username, name:f.name, unit:f.unit, password:f.password});
+  Portal.show('login','درخواست ثبت شد. پس از تأیید مدیر وارد شوید.');
+  $('loginForm').elements.username.value = f.username;
+});
 onSubmit($('loginForm'), async f => { await api('/api/login', f); $('loginForm').reset(); await start(); });
 onSubmit($('passForm'), async f => {
   if (f.next !== f.again) throw new Error('تکرار گذرواژه یکسان نیست');
@@ -126,7 +132,7 @@ function setHTML(el, html) { if (el._html !== html) el.innerHTML = el._html = ht
 function render() {
   if (!me) return;
   const count = letters.filter(mine).length;
-  setHTML($('nav'), pages().map(([k, t]) => `<button data-page="${k}" class="${k === page ? 'on' : ''}">${t}${k === 'inbox' && count ? `<i>${fa(count)}</i>` : ''}</button>`).join(''));
+  setHTML($('nav'), pages().map(([k, t]) => `<button data-page="${k}" class="${k === page ? 'on' : ''}">${Portal.icon(k)}${t}${k === 'inbox' && count ? `<i>${fa(count)}</i>` : ''}</button>`).join(''));
   setHTML($('me'), `<div><b>${esc(me.name)}</b><small>${UNITS[me.unit]}${me.role === 'admin' ? ' · مدیر سامانه' : ''}</small></div><button class="btn sm" data-chpass>تغییر گذرواژه</button><button class="btn sm" data-logout>خروج</button>`);
   $('today').textContent = new Date().toLocaleDateString('fa-IR-u-ca-persian', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
   if (page === 'dash') renderDash();
@@ -139,9 +145,9 @@ function render() {
 function renderDash() {
   const openList = letters.filter(open), done = letters.filter(L => L.status === 'done').length,
     rej = letters.filter(L => L.status === 'rejected').length, lateCount = openList.filter(late).length;
-  const stat = (v, t, c) => `<div class="stat" style="--c:${c}"><b>${fa(v)}</b><span>${t}</span></div>`;
-  setHTML($('stats'), stat(letters.filter(mine).length, 'در کارتابل من', '#3157d5') + stat(openList.length, 'در جریان', '#6a4fd8')
-    + stat(done, 'مختومه', '#168a62') + stat(lateCount, 'دیرکرد', '#c27c12') + stat(rej, 'رد شده', '#c73e4a'));
+  const stat = (v, t, c, symbol) => `<div class="stat" style="--c:${c}">${Portal.icon(symbol)}<b>${fa(v)}</b><span>${t}</span></div>`;
+  setHTML($('stats'), stat(letters.filter(mine).length, 'در کارتابل من', '#3157d5', 'inbox') + stat(openList.length, 'در جریان', '#6a4fd8', 'letters')
+    + stat(done, 'مختومه', '#168a62', 'done') + stat(lateCount, 'دیرکرد', '#c27c12', 'log') + stat(rej, 'رد شده', '#c73e4a', 'reject'));
 
   const parts = [['در جریان (در مهلت)', openList.length - lateCount, '#3157d5'], ['دیرکرد', lateCount, '#c27c12'], ['مختومه', done, '#168a62'], ['رد شده', rej, '#c73e4a']];
   const total = letters.length || 1;
@@ -267,8 +273,8 @@ async function loadUsers() {
     const {users} = await api('/api/users');
     setHTML($('users'), `<table><thead><tr><th>نام</th><th>نام کاربری</th><th>واحد</th><th>نقش</th><th>وضعیت</th><th></th></tr></thead><tbody>${
       users.map(u => `<tr><td>${esc(u.name)}</td><td dir="ltr">${esc(u.username)}</td><td>${UNITS[u.unit]}</td><td>${u.role === 'admin' ? 'مدیر سامانه' : 'کاربر'}</td>
-        <td><span class="tag ${u.active ? 'done' : 'rej'}">${u.active ? 'فعال' : 'غیرفعال'}</span></td>
-        <td>${u.id === me.id ? '' : `<button class="btn sm" data-user="${u.id}" data-op="reset">گذرواژه جدید</button> <button class="btn sm" data-user="${u.id}" data-op="toggle">${u.active ? 'غیرفعال کردن' : 'فعال کردن'}</button>`}</td></tr>`).join('')
+        <td><span class="tag ${u.active ? 'done' : 'rej'}">${u.active ? 'فعال' : 'در انتظار فعال‌سازی'}</span></td>
+        <td>${u.id === me.id ? '' : `<button class="btn sm" data-user="${u.id}" data-op="reset">گذرواژه جدید</button> <button class="btn sm" data-user="${u.id}" data-op="toggle">${u.active ? 'غیرفعال کردن' : 'تأیید و فعال‌سازی'}</button>`}</td></tr>`).join('')
     }</tbody></table>`);
   } catch (e) { toast(e.message, true); }
 }
@@ -322,7 +328,7 @@ function animate(now) {
 document.addEventListener('click', async e => {
   const q = s => e.target.closest(s);
   let el;
-  if (q('[data-chpass]')) { $('app').hidden = true; $('login').hidden = false; $('loginForm').hidden = true; $('passForm').hidden = false; }
+  if (q('[data-chpass]')) { $('app').hidden = true; $('login').hidden = false; Portal.show('pass'); }
   else if (q('[data-logout]')) { await api('/api/logout', {}).catch(() => {}); showLogin(); }
   else if (e.target === $('drawer') || q('[data-close]')) closeDrawer();
   else if (el = q('[data-act]')) doAction(el.dataset.act, el);

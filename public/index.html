@@ -5,31 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سامانه اتوماسیون اداری</title>
 <link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/entry.css">
 </head>
 <body>
 
 <!-- ورود -->
-<section id="login" class="auth" hidden>
-  <div class="auth-art">
-    <div class="brand big"><span class="logo"></span><b>دبیرخانه هوشمند</b></div>
-    <h1>مکاتبات سازمان،<br><em>منظم و قابل ردیابی</em></h1>
-    <p>کارتابل واحدها، تأیید مدیریت، سوابق کامل هر نامه و مدل فرایند استاندارد BPMN در یک سامانه.</p>
-    <ul>
-      <li>ارجاع مرحله‌به‌مرحله و مهلت انجام</li>
-      <li>دسترسی هر کاربر بر اساس واحد سازمانی</li>
-      <li>ثبت زمان و مسئول هر اقدام</li>
-    </ul>
-  </div>
-  <div class="auth-form">
-    <form id="loginForm" class="panel">
-      <h2>ورود به سامانه</h2>
-      <p class="muted">با حساب سازمانی خود وارد شوید</p>
-      <label>نام کاربری<input name="username" autocomplete="username" required dir="ltr"></label>
-      <label>گذرواژه<input name="password" type="password" autocomplete="current-password" required dir="ltr"></label>
-      <p class="error" role="alert"></p>
-      <button class="btn primary wide">ورود</button>
-    </form>
-    <form id="passForm" class="panel" hidden>
+<section id="login" hidden>
+    <form id="passForm" hidden>
       <h2>تغییر گذرواژه</h2>
       <p class="muted">گذرواژه جدید دست‌کم ۱۰ نویسه باشد. پس از تغییر، دوباره وارد شوید.</p>
       <label>گذرواژه فعلی<input name="current" type="password" autocomplete="current-password" required dir="ltr"></label>
@@ -39,7 +21,6 @@
       <button class="btn primary wide">ثبت گذرواژه</button>
       <button type="button" class="btn ghost wide" data-logout>خروج</button>
     </form>
-  </div>
 </section>
 
 <!-- برنامه -->
@@ -62,10 +43,10 @@
       <div class="stats" id="stats"></div>
       <div class="dash">
         <div class="panel floor">
-          <div class="panel-head"><h3>نقشه زنده طبقه اداری</h3>
+          <div class="panel-head"><h3>نقشهٔ زنده</h3>
             <div class="row" id="modes"><button class="chip on" data-mode="3d">سه‌بعدی</button><button class="chip" data-mode="2d">دوبعدی</button></div></div>
           <svg id="office" aria-label="نقشه طبقه اداری"></svg>
-          <p class="hint">برای چرخاندن بکشید؛ روی هر اتاق بزنید تا نامه‌های آن واحد را ببینید.</p>
+          <p class="hint">انتخاب اتاق برای مشاهدهٔ نامه‌ها</p>
         </div>
         <div class="stack">
           <div class="panel"><div class="panel-head"><h3>وضعیت نامه‌ها</h3></div><div id="donut"></div></div>
@@ -149,6 +130,7 @@
 
 <script src="/workflow.js"></script>
 <script src="/floor.js"></script>
+<script src="/entry.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

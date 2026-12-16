@@ -101,27 +101,32 @@
   .tag{border-radius:4px}
   .win{border-radius:8px}
 </style>
+<link rel="stylesheet" href="entry.css">
 </head>
 <body>
+<section id="login"></section>
+<div id="demo" hidden>
 <header>
-  <div>
-    <h1>سامانه اتوماسیون اداری و گردش مکاتبات</h1>
-    <small>برای ورود به کارتابل هر واحد، اتاق آن را انتخاب کنید. اتاق مدیرعامل: پایش سازمان</small>
-  </div>
+  <h1>دبیرخانه هوشمند</h1>
   <div class="controls">
-    <button class="btn primary" id="newBtn">ثبت نامه جدید</button>
+    <button class="btn primary" id="newBtn">ثبت نامه</button>
+    <button class="btn" id="monBtn">پایش</button>
+    <button class="btn" id="trackBtn">سوابق</button>
+    <button class="btn" id="bpmnBtn">فرایندها</button>
+  </div>
+  <div class="profile"><b id="profile"></b><button class="btn" id="leave" aria-label="خروج" title="خروج"></button></div>
+</header>
+<div class="tools">
+  <b id="today"></b>
+  <div class="controls">
     <button class="btn" id="pauseBtn">توقف</button>
     <button class="btn" id="speedBtn">سرعت ۱×</button>
-    <button class="btn on" id="autoBtn">تأیید خودکار مدیر: روشن</button>
-    <button class="btn primary" id="monBtn">پایش مدیریت</button>
-    <button class="btn" id="trackBtn">ردگیری و سوابق</button>
-    <button class="btn" id="bpmnBtn">مدل فرایند (BPMN)</button>
+    <button class="btn on" id="autoBtn">تأیید خودکار</button>
   </div>
-</header>
-
+</div>
 <main>
   <section class="card">
-    <div class="floorbar"><div id="rooms"></div><div id="modes"><button class="seg on" data-mode="3d">نمای سه‌بعدی</button><button class="seg" data-mode="2d">نقشه دوبعدی</button></div></div>
+    <div class="floorbar"><div id="rooms"></div><div id="modes"><button class="seg on" data-mode="3d">سه‌بعدی</button><button class="seg" data-mode="2d">دوبعدی</button></div></div>
     <svg id="office" aria-label="نقشه طبقه اداری"></svg>
   </section>
   <aside>
@@ -139,9 +144,49 @@
   </div>
 </div>
 
+</div>
 <script src="workflow.js"></script>
 <script src="floor.js"></script>
+<script src="entry.js"></script>
 <script>
+async function digest(password,salt){
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new Uint8Array(salt),iterations:600000},key,256);
+  return Array.from(new Uint8Array(bits)).join('.');
+}
+document.getElementById('guest').onclick = () => startDemo('مهمان','office-automation-v2');
+for (const form of document.querySelectorAll('#login form')) {
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(form));
+    const registering = form.id === 'registerForm';
+    const error = form.querySelector('.error');
+    error.textContent = '';
+    const buttons = document.querySelectorAll('#login button');
+    buttons.forEach(b => b.disabled=true);
+    try {
+      if (registering) Portal.validate(f);
+      const username = f.username.trim().toLowerCase();
+      const key = 'demo-profile:'+username;
+      const profile = JSON.parse(localStorage.getItem(key));
+      if (registering) {
+        if (profile) throw Error('نام کاربری قبلاً ثبت شده است');
+        const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)));
+        const hash = await digest(f.password,salt);
+        localStorage.setItem(key,JSON.stringify({name:f.name,salt,hash}));
+        Portal.show('login','حساب ساخته شد. وارد شوید.');
+        document.getElementById('loginForm').elements.username.value=username;
+      } else {
+        if (!profile || profile.hash !== await digest(f.password,profile.salt)) throw Error('نام کاربری یا گذرواژه نادرست است');
+        form.reset();
+        startDemo(profile.name,'demo-office:'+username);
+      }
+    } catch (err) {
+      error.textContent = err instanceof DOMException ? 'ذخیره‌سازی مرورگر در دسترس نیست' : err.message;
+    } finally { buttons.forEach(b => b.disabled=false); }
+  };
+}
+function startDemo(name, STORE){
 const fa = n => Number(n).toLocaleString('fa-IR', {useGrouping:false});
 const $ = id => document.getElementById(id);
 
@@ -157,7 +202,14 @@ const DEPTS = {
 };
 
 const {TYPES, REJECT, stepsOf} = BPMN;
-const STORE = 'office-automation-v2';
+$('login').hidden = true;
+$('demo').hidden = false;
+$('profile').textContent = name;
+$('leave').onclick = () => location.reload();
+$('today').textContent = new Date().toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+for (const [selector,key] of Object.entries({'#demo h1':'letters','#newBtn':'add','#monBtn':'graph','#trackBtn':'log','#bpmnBtn':'bpmn','#leave':'exit','.logbox h3':'log'})) {
+  document.querySelector(selector).insertAdjacentHTML('afterbegin', Portal.icon(key));
+}
 const YEAR = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {year:'numeric'}).format(new Date()).replace(/[^۰-۹]/g, '');
 
 /* ---------- وضعیت ---------- */
@@ -339,7 +391,7 @@ const counts = () => ({
   rej: letters.filter(l => l.status==='rejected').length,
   late: letters.filter(isLate).length,
 });
-const statHTML = arr => arr.map(([v,t,c]) => `<div class="stat"><b style="color:${c}">${v}</b><span>${t}</span></div>`).join('');
+const statHTML = arr => arr.map(([v,t,c]) => `<div class="stat" style="--tone:${c}">${Portal.icon(({'در جریان':'letters','مختومه':'done','دیرکرد':'log','رد شده':'reject','کل نامه‌ها':'inbox'})[t] || 'log')}<b style="color:${c}">${v}</b><span>${t}</span></div>`).join('');
 
 /* ---------- سامانه‌ها ---------- */
 function statusTag(L){
@@ -509,7 +561,7 @@ function closeWin(){ view = null; $('overlay').classList.remove('show'); }
 
 function setAuto(v){
   autoApprove = v;
-  $('autoBtn').textContent = 'تأیید خودکار مدیر: ' + (v?'روشن':'خاموش');
+  $('autoBtn').textContent = 'تأیید خودکار ' + (v?'روشن':'خاموش');
   $('autoBtn').classList.toggle('on', v);
   refresh();
 }
@@ -591,6 +643,7 @@ function frame(now){
 requestAnimationFrame(frame);
 setInterval(() => { refresh(); paintUnits(); }, 300);
 refresh();
+}
 </script>
 </body>
 </html>

@@ -46,6 +46,22 @@ async function login(name) {
   assert.equal((await call(signed, '/api/users')).status, 200, 'default admin signs in directly');
   const [admin, ceo, sec, hr, it] = [signed, await login('ceo'), await login('sec'), await login('hr'), await login('it')];
 
+  const signup = {username:'newstaff', password:'ExamplePass2026', name:'آزمایشی', unit:'hr', role:'admin'};
+  const register = body => call(null,'/api/register',body);
+  assert.equal((await register({...signup,unit:'ceo'})).status,400);
+  assert.equal((await register({...signup,password:'123'})).status,400);
+  assert.equal((await register(signup)).status,201);
+  assert.equal((await register(signup)).status,409);
+  assert.equal((await call(null,'/api/login',signup)).status,401);
+  const added = (await call(admin,'/api/users')).data.users.find(u => u.username===signup.username);
+  assert.equal(added.role,'staff');
+  assert.equal((await call(hr,'/api/users/'+added.id+'/toggle',{})).status,403);
+  assert.equal((await call(admin,'/api/users/'+added.id+'/toggle',{})).status,200);
+  const member = await call(null,'/api/login',signup);
+  assert.equal((await call(member,'/api/state')).status,200);
+  assert.equal((await call(member,'/api/users')).status,403);
+  for (const asset of ['/entry.js','/entry.css','/mail.svg']) assert.equal((await call(null,asset)).status,200);
+
   // گردش کامل مرخصی:  دبیرخانه ← منابع انسانی ← مدیر ← منابع انسانی ← دبیرخانه
   const {data: {id}} = await call(hr, '/api/letters', {code: 'LV', subject: '=HYPERLINK("x")', body: '<img src=x onerror=alert(1)>', urgent: false});
   const act = (who, action, step, note) => call(who, `/api/letters/${id}/${action}`, {step, note});

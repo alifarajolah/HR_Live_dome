@@ -26,16 +26,6 @@ label input,label select,label textarea{font-weight:400;font-size:14px}
 label.check{flex-direction:row;align-items:center;gap:8px}
 .error{color:var(--red);font-size:12.5px;min-height:1.4em}
 
-/* ورود */
-.auth{min-height:100vh;display:grid;grid-template-columns:1.15fr 1fr}
-.auth-art{background:radial-gradient(900px 500px at 85% 10%,#33509f 0,transparent 60%),radial-gradient(600px 420px at 5% 100%,#4a3a86 0,transparent 60%),var(--ink);color:#fff;padding:9vh 8%;display:flex;flex-direction:column;gap:22px;justify-content:center}
-.auth-art h1{font-size:clamp(28px,3.6vw,44px)}
-.auth-art em{font-style:normal;background:linear-gradient(90deg,#f1d9a0,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-.auth-art p{color:#c3cbe4;max-width:460px;font-size:15px}
-.auth-art ul{list-style:none;display:flex;flex-direction:column;gap:10px;color:#dfe4f5}
-.auth-art li::before{content:"✓";display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;margin-left:10px;border-radius:50%;background:rgba(201,164,92,.22);color:#f1d9a0;font-size:12px}
-.auth-form{display:flex;align-items:center;justify-content:center;padding:30px}
-.auth-form .panel{width:min(400px,100%);display:flex;flex-direction:column;gap:14px;padding:30px;animation:rise .45s ease-out}
 .brand{display:flex;align-items:center;gap:10px;font-size:15px}
 .brand.big{font-size:18px}
 .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#f1d9a0,var(--gold));position:relative;flex:none}
@@ -152,7 +142,6 @@ dialog form{display:flex;flex-direction:column;gap:12px}
 @keyframes nod{to{transform:translateY(1.8px)}}
 @media(max-width:1100px){.dash{grid-template-columns:1fr}}
 @media(max-width:800px){
-  .auth{grid-template-columns:1fr}.auth-art{padding:30px}.auth-art ul,.auth-art p{display:none}
   #app{grid-template-columns:1fr}.side{position:static;height:auto;gap:10px}nav{flex-direction:row;flex-wrap:wrap}main{padding:14px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
