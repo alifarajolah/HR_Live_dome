@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سامانه اتوماسیون اداری</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+
+<!-- ورود -->
+<section id="login" class="auth" hidden>
+  <div class="auth-art">
+    <div class="brand big"><span class="logo"></span><b>دبیرخانه هوشمند</b></div>
+    <h1>مکاتبات سازمان،<br><em>منظم و قابل ردیابی</em></h1>
+    <p>کارتابل واحدها، تأیید مدیریت، سوابق کامل هر نامه و مدل فرایند استاندارد BPMN در یک سامانه.</p>
+    <ul>
+      <li>ارجاع مرحله‌به‌مرحله و مهلت انجام</li>
+      <li>دسترسی هر کاربر بر اساس واحد سازمانی</li>
+      <li>ثبت زمان و مسئول هر اقدام</li>
+    </ul>
+  </div>
+  <div class="auth-form">
+    <form id="loginForm" class="panel">
+      <h2>ورود به سامانه</h2>
+      <p class="muted">با حساب سازمانی خود وارد شوید</p>
+      <label>نام کاربری<input name="username" autocomplete="username" required dir="ltr"></label>
+      <label>گذرواژه<input name="password" type="password" autocomplete="current-password" required dir="ltr"></label>
+      <p class="error" role="alert"></p>
+      <button class="btn primary wide">ورود</button>
+    </form>
+    <form id="passForm" class="panel" hidden>
+      <h2>تغییر گذرواژه</h2>
+      <p class="muted">گذرواژه جدید دست‌کم ۱۰ نویسه باشد. پس از تغییر، دوباره وارد شوید.</p>
+      <label>گذرواژه فعلی<input name="current" type="password" autocomplete="current-password" required dir="ltr"></label>
+      <label>گذرواژه جدید<input name="next" type="password" autocomplete="new-password" minlength="10" required dir="ltr"></label>
+      <label>تکرار گذرواژه جدید<input name="again" type="password" autocomplete="new-password" required dir="ltr"></label>
+      <p class="error" role="alert"></p>
+      <button class="btn primary wide">ثبت گذرواژه</button>
+      <button type="button" class="btn ghost wide" data-logout>خروج</button>
+    </form>
+  </div>
+</section>
+
+<!-- برنامه -->
+<div id="app" hidden>
+  <aside class="side">
+    <div class="brand"><span class="logo"></span><b>دبیرخانه هوشمند</b></div>
+    <nav id="nav"></nav>
+    <div class="me" id="me"></div>
+  </aside>
+  <main>
+    <header class="top">
+      <div><h2 id="pageTitle"></h2><p class="muted" id="today"></p></div>
+      <div class="row">
+        <span id="live" class="live">در حال اتصال</span>
+        <button class="btn primary" id="newBtn">+ ثبت نامه جدید</button>
+      </div>
+    </header>
+
+    <section id="p-dash">
+      <div class="stats" id="stats"></div>
+      <div class="dash">
+        <div class="panel floor">
+          <div class="panel-head"><h3>نقشه زنده طبقه اداری</h3>
+            <div class="row" id="modes"><button class="chip on" data-mode="3d">سه‌بعدی</button><button class="chip" data-mode="2d">دوبعدی</button></div></div>
+          <svg id="office" aria-label="نقشه طبقه اداری"></svg>
+          <p class="hint">برای چرخاندن بکشید؛ روی هر اتاق بزنید تا نامه‌های آن واحد را ببینید.</p>
+        </div>
+        <div class="stack">
+          <div class="panel"><div class="panel-head"><h3>وضعیت نامه‌ها</h3></div><div id="donut"></div></div>
+          <div class="panel"><div class="panel-head"><h3>آخرین رویدادها</h3></div><ul id="feed" class="feed"></ul></div>
+        </div>
+      </div>
+      <div class="panel"><div class="panel-head"><h3>بار کاری واحدها</h3></div><div id="load" class="load"></div></div>
+    </section>
+
+    <section id="p-inbox" hidden><div id="inbox" class="cards"></div></section>
+
+    <section id="p-letters" hidden>
+      <div class="panel">
+        <div class="filters">
+          <input id="fText" placeholder="جستجو در شماره یا موضوع…">
+          <select id="fUnit"></select>
+          <select id="fStatus"><option value="">همه وضعیت‌ها</option><option value="open">در جریان</option><option value="late">دیرکرد</option><option value="done">مختومه</option><option value="rejected">رد شده</option></select>
+        </div>
+        <div id="letters" class="scroll"></div>
+      </div>
+    </section>
+
+    <section id="p-log" hidden>
+      <div class="panel">
+        <div class="filters">
+          <input id="lText" placeholder="شماره نامه یا موضوع…">
+          <select id="lUnit"></select>
+          <select id="lEvent"></select>
+          <a class="btn" id="csv" href="/api/events.csv">خروجی CSV</a>
+        </div>
+        <div id="log" class="scroll"></div>
+      </div>
+    </section>
+
+    <section id="p-bpmn" hidden>
+      <div class="panel">
+        <div class="filters"><select id="bType"></select><button class="btn" id="bDownload">دانلود فایل BPMN</button></div>
+        <p class="muted">عدد قرمز = تعداد نامه‌های باز در آن مرحله</p>
+        <div id="diagram" class="diagram"></div>
+      </div>
+    </section>
+
+    <section id="p-users" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3>کاربر جدید</h3></div>
+        <form id="userForm" class="filters">
+          <input name="name" placeholder="نام و نام خانوادگی" required maxlength="80">
+          <input name="username" placeholder="نام کاربری (لاتین)" required dir="ltr" maxlength="40" autocomplete="off">
+          <select name="unit" id="uUnit"></select>
+          <select name="role"><option value="staff">کاربر عادی</option><option value="admin">مدیر سامانه</option></select>
+          <button class="btn primary">ایجاد کاربر</button>
+        </form>
+        <div id="secret" class="secret" hidden></div>
+        <div id="users" class="scroll"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="drawer" class="drawer" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head" id="dHead"></div>
+    <div class="sheet-body"><div id="dInfo"></div><div id="dAct"></div><div id="dHistory"></div></div>
+  </div>
+</div>
+
+<dialog id="newDialog">
+  <form id="newForm">
+    <h3>ثبت نامه جدید</h3>
+    <label>نوع درخواست<select name="code" id="nType"></select></label>
+    <p class="route" id="nRoute"></p>
+    <label>موضوع<input name="subject" required maxlength="150"></label>
+    <label>متن نامه<textarea name="body" rows="5" required maxlength="4000"></textarea></label>
+    <label class="check"><input type="checkbox" name="urgent"> فوری (مهلت نصف می‌شود)</label>
+    <p class="error" role="alert"></p>
+    <div class="row end"><button type="button" class="btn ghost" id="nCancel">انصراف</button><button class="btn primary">ارسال</button></div>
+  </form>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="/workflow.js"></script>
+<script src="/floor.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

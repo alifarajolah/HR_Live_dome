@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_PR" targetNamespace="http://example.local/office-automation">
+  <bpmn:collaboration id="Collaboration_PR">
+    <bpmn:participant id="Participant_PR" name="درخواست خرید تجهیزات" processRef="Process_PR" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_PR" name="درخواست خرید تجهیزات" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_PR">
+      <bpmn:lane id="Lane_PR_sec" name="دبیرخانه">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_reject</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_reject</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_PR_buy" name="تدارکات">
+        <bpmn:flowNodeRef>Task_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_4</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_PR_fin" name="امور مالی">
+        <bpmn:flowNodeRef>Task_2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_PR_ceo" name="مدیرعامل">
+        <bpmn:flowNodeRef>Task_3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Task_3</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="دریافت درخواست">
+      <bpmn:outgoing>Flow_Start_Task_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_0" name="ثبت و شماره‌گذاری">
+      <bpmn:incoming>Flow_Start_Task_0</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_0_Task_1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_1" name="استعلام قیمت">
+      <bpmn:incoming>Flow_Task_0_Task_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_1_Task_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_2" name="تأمین اعتبار">
+      <bpmn:incoming>Flow_Task_1_Task_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_2_Task_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_3" name="تأیید مدیرعامل">
+      <bpmn:incoming>Flow_Task_2_Task_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_3_Gateway_Task_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Task_3" name="تأیید شد؟">
+      <bpmn:incoming>Flow_Task_3_Gateway_Task_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Gateway_Task_3_Task_reject</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Gateway_Task_3_Task_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_reject" name="بایگانی درخواست ردشده">
+      <bpmn:incoming>Flow_Gateway_Task_3_Task_reject</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_reject_End_reject</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_reject" name="رد شد">
+      <bpmn:incoming>Flow_Task_reject_End_reject</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_4" name="صدور سفارش خرید">
+      <bpmn:incoming>Flow_Gateway_Task_3_Task_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_4_Task_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_5" name="ابلاغ و بایگانی">
+      <bpmn:incoming>Flow_Task_4_Task_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_5_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End" name="مختومه">
+      <bpmn:incoming>Flow_Task_5_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Start_Task_0" sourceRef="Start" targetRef="Task_0" />
+    <bpmn:sequenceFlow id="Flow_Task_0_Task_1" sourceRef="Task_0" targetRef="Task_1" />
+    <bpmn:sequenceFlow id="Flow_Task_1_Task_2" sourceRef="Task_1" targetRef="Task_2" />
+    <bpmn:sequenceFlow id="Flow_Task_2_Task_3" sourceRef="Task_2" targetRef="Task_3" />
+    <bpmn:sequenceFlow id="Flow_Task_3_Gateway_Task_3" sourceRef="Task_3" targetRef="Gateway_Task_3" />
+    <bpmn:sequenceFlow id="Flow_Gateway_Task_3_Task_reject" sourceRef="Gateway_Task_3" targetRef="Task_reject" name="رد" />
+    <bpmn:sequenceFlow id="Flow_Task_reject_End_reject" sourceRef="Task_reject" targetRef="End_reject" />
+    <bpmn:sequenceFlow id="Flow_Gateway_Task_3_Task_4" sourceRef="Gateway_Task_3" targetRef="Task_4" name="تأیید" />
+    <bpmn:sequenceFlow id="Flow_Task_4_Task_5" sourceRef="Task_4" targetRef="Task_5" />
+    <bpmn:sequenceFlow id="Flow_Task_5_End" sourceRef="Task_5" targetRef="End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_PR">
+    <bpmndi:BPMNPlane id="Plane_PR" bpmnElement="Collaboration_PR">
+      <bpmndi:BPMNShape id="Participant_PR_di" bpmnElement="Participant_PR" isHorizontal="true"><dc:Bounds x="0" y="10" width="1430" height="550" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_PR_sec_di" bpmnElement="Lane_PR_sec" isHorizontal="true"><dc:Bounds x="30" y="10" width="1400" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_PR_buy_di" bpmnElement="Lane_PR_buy" isHorizontal="true"><dc:Bounds x="30" y="230" width="1400" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_PR_fin_di" bpmnElement="Lane_PR_fin" isHorizontal="true"><dc:Bounds x="30" y="340" width="1400" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_PR_ceo_di" bpmnElement="Lane_PR_ceo" isHorizontal="true"><dc:Bounds x="30" y="450" width="1400" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="152" y="47" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_0_di" bpmnElement="Task_0"><dc:Bounds x="265" y="30" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_1_di" bpmnElement="Task_1"><dc:Bounds x="415" y="250" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_2_di" bpmnElement="Task_2"><dc:Bounds x="565" y="360" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_3_di" bpmnElement="Task_3"><dc:Bounds x="715" y="470" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Task_3_di" bpmnElement="Gateway_Task_3"><dc:Bounds x="895" y="480" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_reject_di" bpmnElement="Task_reject"><dc:Bounds x="865" y="140" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_reject_di" bpmnElement="End_reject"><dc:Bounds x="1052" y="157" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_4_di" bpmnElement="Task_4"><dc:Bounds x="1015" y="250" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_5_di" bpmnElement="Task_5"><dc:Bounds x="1165" y="30" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End"><dc:Bounds x="1352" y="47" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Task_0_di" bpmnElement="Flow_Start_Task_0"><di:waypoint x="188" y="65" /><di:waypoint x="265" y="65" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_0_Task_1_di" bpmnElement="Flow_Task_0_Task_1"><di:waypoint x="375" y="65" /><di:waypoint x="395" y="65" /><di:waypoint x="395" y="285" /><di:waypoint x="415" y="285" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_1_Task_2_di" bpmnElement="Flow_Task_1_Task_2"><di:waypoint x="525" y="285" /><di:waypoint x="545" y="285" /><di:waypoint x="545" y="395" /><di:waypoint x="565" y="395" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_2_Task_3_di" bpmnElement="Flow_Task_2_Task_3"><di:waypoint x="675" y="395" /><di:waypoint x="695" y="395" /><di:waypoint x="695" y="505" /><di:waypoint x="715" y="505" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_3_Gateway_Task_3_di" bpmnElement="Flow_Task_3_Gateway_Task_3"><di:waypoint x="825" y="505" /><di:waypoint x="895" y="505" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Gateway_Task_3_Task_reject_di" bpmnElement="Flow_Gateway_Task_3_Task_reject"><di:waypoint x="920" y="480" /><di:waypoint x="920" y="210" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_reject_End_reject_di" bpmnElement="Flow_Task_reject_End_reject"><di:waypoint x="975" y="175" /><di:waypoint x="1052" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Gateway_Task_3_Task_4_di" bpmnElement="Flow_Gateway_Task_3_Task_4"><di:waypoint x="945" y="505" /><di:waypoint x="980" y="505" /><di:waypoint x="980" y="285" /><di:waypoint x="1015" y="285" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_4_Task_5_di" bpmnElement="Flow_Task_4_Task_5"><di:waypoint x="1125" y="285" /><di:waypoint x="1145" y="285" /><di:waypoint x="1145" y="65" /><di:waypoint x="1165" y="65" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_5_End_di" bpmnElement="Flow_Task_5_End"><di:waypoint x="1275" y="65" /><di:waypoint x="1352" y="65" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

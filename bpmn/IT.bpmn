@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_IT" targetNamespace="http://example.local/office-automation">
+  <bpmn:collaboration id="Collaboration_IT">
+    <bpmn:participant id="Participant_IT" name="گزارش خرابی رایانه" processRef="Process_IT" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_IT" name="گزارش خرابی رایانه" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_IT">
+      <bpmn:lane id="Lane_IT_sec" name="دبیرخانه">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_IT_it" name="فناوری اطلاعات">
+        <bpmn:flowNodeRef>Task_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="دریافت درخواست">
+      <bpmn:outgoing>Flow_Start_Task_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_0" name="ثبت و شماره‌گذاری">
+      <bpmn:incoming>Flow_Start_Task_0</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_0_Task_1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_1" name="رفع خرابی">
+      <bpmn:incoming>Flow_Task_0_Task_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_1_Task_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_2" name="ابلاغ و بایگانی">
+      <bpmn:incoming>Flow_Task_1_Task_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Task_2_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End" name="مختومه">
+      <bpmn:incoming>Flow_Task_2_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Start_Task_0" sourceRef="Start" targetRef="Task_0" />
+    <bpmn:sequenceFlow id="Flow_Task_0_Task_1" sourceRef="Task_0" targetRef="Task_1" />
+    <bpmn:sequenceFlow id="Flow_Task_1_Task_2" sourceRef="Task_1" targetRef="Task_2" />
+    <bpmn:sequenceFlow id="Flow_Task_2_End" sourceRef="Task_2" targetRef="End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_IT">
+    <bpmndi:BPMNPlane id="Plane_IT" bpmnElement="Collaboration_IT">
+      <bpmndi:BPMNShape id="Participant_IT_di" bpmnElement="Participant_IT" isHorizontal="true"><dc:Bounds x="0" y="10" width="830" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_IT_sec_di" bpmnElement="Lane_IT_sec" isHorizontal="true"><dc:Bounds x="30" y="10" width="800" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_IT_it_di" bpmnElement="Lane_IT_it" isHorizontal="true"><dc:Bounds x="30" y="120" width="800" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="152" y="47" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_0_di" bpmnElement="Task_0"><dc:Bounds x="265" y="30" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_1_di" bpmnElement="Task_1"><dc:Bounds x="415" y="140" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_2_di" bpmnElement="Task_2"><dc:Bounds x="565" y="30" width="110" height="70" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_di" bpmnElement="End"><dc:Bounds x="752" y="47" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Task_0_di" bpmnElement="Flow_Start_Task_0"><di:waypoint x="188" y="65" /><di:waypoint x="265" y="65" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_0_Task_1_di" bpmnElement="Flow_Task_0_Task_1"><di:waypoint x="375" y="65" /><di:waypoint x="395" y="65" /><di:waypoint x="395" y="175" /><di:waypoint x="415" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_1_Task_2_di" bpmnElement="Flow_Task_1_Task_2"><di:waypoint x="525" y="175" /><di:waypoint x="545" y="175" /><di:waypoint x="545" y="65" /><di:waypoint x="565" y="65" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Task_2_End_di" bpmnElement="Flow_Task_2_End"><di:waypoint x="675" y="65" /><di:waypoint x="752" y="65" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
